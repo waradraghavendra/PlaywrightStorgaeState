@@ -1,6 +1,6 @@
 import { expect, navigateToCategory, test } from './support/base-test';
 
-test('selects an item from the cascading dropdowns', async ({ page }) => {
+test('selects an item from the cascading dropdowns and selecting values', async ({ page }) => {
   await navigateToCategory(page, 'dropDown');
 
   const category = page.getByRole('combobox').nth(0);
