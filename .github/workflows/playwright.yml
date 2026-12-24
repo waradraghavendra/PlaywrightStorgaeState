@@ -4,24 +4,82 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+concurrency:
+  group: allure-history-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
     - name: Install dependencies
       run: npm ci
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
+    - name: Restore Allure trend history
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      shell: bash
+      run: |
+        remote_ref="$(git ls-remote --heads origin gh-pages)"
+        if [[ -z "$remote_ref" ]]; then
+          echo "No published Allure history found; starting the first trend report."
+          exit 0
+        fi
+
+        git fetch --no-tags --depth=1 origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+        if git cat-file -e origin/gh-pages:history/history-trend.json 2>/dev/null; then
+          mkdir -p previous-allure-history
+          git archive origin/gh-pages history | tar -x -C previous-allure-history
+        else
+          echo "The Pages branch does not contain Allure history yet."
+        fi
     - name: Run Playwright tests
+      id: playwright-tests
+      continue-on-error: true
       run: npx playwright test --workers=4
+    - name: Attach previous Allure history
+      if: always()
+      shell: bash
+      run: |
+        if [[ -d previous-allure-history/history ]]; then
+          mkdir -p allure-results/history
+          cp -R previous-allure-history/history/. allure-results/history/
+        fi
+    - name: Generate Allure report
+      id: allure-report
+      if: always()
+      run: npx allure generate ./allure-results --clean -o ./allure-report
+    - name: Upload Allure report
+      if: always() && steps.allure-report.outcome == 'success'
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-report
+        path: allure-report/
+        retention-days: 30
     - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
+      if: always()
       with:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
+    - name: Publish Allure history dashboard
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && steps.allure-report.outcome == 'success'
+      uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_branch: gh-pages
+        publish_dir: ./allure-report
+        force_orphan: true
+    - name: Fail workflow if Playwright tests failed
+      if: always() && steps.playwright-tests.outcome == 'failure'
+      run: exit 1
