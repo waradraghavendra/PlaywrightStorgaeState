@@ -1,6 +1,6 @@
-import { expect, navigateToCategory, test } from './base-test';
+import { expect, navigateToCategory, test } from './support/base-test';
 
-test('opens a new browser tab', async ({ loggedInPage: page }) => {
+test('opens a new browser tab', async ({ page }) => {
   await navigateToCategory(page, 'alertsAndWindows');
 
   const popupPromise = page.waitForEvent('popup');

@@ -1,7 +1,7 @@
-import { expect, test } from './base-test';
+import { expect, navigateToCategory, test } from './support/base-test';
 
-test('selects an item from the cascading dropdowns', async ({ loggedInPage: page }) => {
-  await page.getByRole('link', { name: 'Dropdown' }).click();
+test('selects an item from the cascading dropdowns', async ({ page }) => {
+  await navigateToCategory(page, 'dropDown');
 
   const category = page.getByRole('combobox').nth(0);
   const item = page.getByRole('combobox').nth(1);

@@ -1,6 +1,6 @@
-import { expect, navigateToCategory, test } from './base-test';
+import { expect, navigateToCategory, test } from './support/base-test';
 
-test('supports left-click, double-click, and right-click actions', async ({ loggedInPage: page }) => {
+test('supports left-click, double-click, and right-click actions', async ({ page }) => {
   await navigateToCategory(page, 'mouseActions');
 
   await page.getByRole('button', { name: 'Mouse Left Click' }).click();
@@ -13,7 +13,7 @@ test('supports left-click, double-click, and right-click actions', async ({ logg
   await expect(page.getByText('Mouse right-click was successful')).toBeVisible();
 });
 
-test('reveals choices on hover', async ({ loggedInPage: page }) => {
+test('reveals choices on hover', async ({ page }) => {
   await navigateToCategory(page, 'mouseActions');
   await page.getByRole('button', { name: 'Hover Me to Choose' }).hover({ force: true });
 

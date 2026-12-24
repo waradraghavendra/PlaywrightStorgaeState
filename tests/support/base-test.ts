@@ -1,6 +1,6 @@
 /// <reference types="node" />
 
-import { test as base, expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const baseUrl = (process.env.SCRIPTEDQA_BASE_URL ?? 'https://www.scriptedqa.com').replace(/\/$/, '');
 const username = process.env.SCRIPTEDQA_USERNAME ?? 'admin';
@@ -18,11 +18,4 @@ export async function login(page: Page): Promise<void> {
   await expect(page).toHaveURL(`${baseUrl}/home`);
 }
 
-export const test = base.extend<{ loggedInPage: Page }>({
-  loggedInPage: async ({ page }, use) => {
-    await login(page);
-    await use(page);
-  },
-});
-
-export { expect };
+export { expect, test };
