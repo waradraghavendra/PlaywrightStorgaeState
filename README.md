@@ -170,7 +170,7 @@ the branch; history charts start collecting across subsequent pushes. The
 dashboard is public if the repository's Pages site is public, so do not add
 sensitive data or credentials to test attachments or report metadata.
 
-## Optional VS Code Playwright MCP
+### Optional VS Code Playwright MCP
 
 The workspace MCP configuration is in `.vscode/mcp.json`. When enabled in
 VS Code, it starts the Playwright MCP server using:
